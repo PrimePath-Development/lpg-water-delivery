@@ -10,7 +10,7 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 
 - **Current phase:** Phase 0 (setup)
 - **Work branch:** `feature/database-and-rls` (0.4 to 0.6, merges back into `dev` when all three are done)
-- **Next feature:** 0.5 Tenant isolation, on `feature/database-and-rls`
+- **Next feature:** 0.6 Core schema, on `feature/database-and-rls`
 
 ## Getting started (Windows laptop)
 
@@ -84,6 +84,8 @@ Features are still built one at a time, in the order listed below. What changes 
 
 Never edit a migration that has already been applied. Add a new one.
 
+**Adding a table that holds a station's data:** build it with `stationColumns()` and `stationIsolation()` from `src/db/schema/station-scoped.ts`, then run `pnpm db:generate`. Add `ALTER TABLE "<table>" FORCE ROW LEVEL SECURITY;` to the new migration by hand, because drizzle-kit cannot. Then add a fixture for the table in `tests/db/tenant-fixtures.ts`. The tenant isolation test finds the table on its own and fails until all of this is done. A table that holds no station's data goes in `PLATFORM_TABLES` in `tests/db/isolation.ts`, with the reason.
+
 ---
 
 ## Major feature branches
@@ -128,12 +130,12 @@ Everything not listed here is committed straight to `dev`.
   Drizzle config, `.env.example` with the variables from §17, and environment checks with zod. Two Postgres roles: an owner role for migrations and an app role that does not own the tables. `pnpm db:generate` and `pnpm db:migrate` as Node scripts. A one-time local setup script for the roles and a separate test database. A `withStation()` helper that runs queries in a transaction that sets `app.station_id`. (§6, §17)
   *Done when:* `pnpm db:migrate` runs on an empty local database, and the app role cannot create or change tables.
 
-- [ ] **0.5 Tenant isolation** · `feature/database-and-rls`
-  The `stations` table and the row-level security pattern: every tenant table has `station_id`, RLS switched on and forced, and a policy on `app.station_id`. One test finds every table with a `station_id` column and proves station A cannot read or write station B's rows. Plan, then failing test, then code. (§6, §13, CLAUDE.md rule 6)
+- [x] **0.5 Tenant isolation** · `feature/database-and-rls`
+  The `stations` table, `zones` as the first table that belongs to a station, and the row-level security pattern: every tenant table has `station_id`, RLS switched on and forced, and a policy on `app.station_id` through `current_station_id()`, which returns nothing outside `withStation()`. One test finds every table with a `station_id` column and proves station A cannot read or write station B's rows. Plan, then failing test, then code. (§6, §13, CLAUDE.md rule 6)
   *Done when:* the isolation test passes, and fails when any single policy is dropped.
 
 - [ ] **0.6 Core schema** · `feature/database-and-rls`
-  The tables Phase 1 needs from §6: customers, zones, container types, products, prices, orders, order items, vehicles, compliance documents, routes, stops, LPG checks, the three ledgers, cash remittances, automation settings and runs, outbox and audit log. Money in integer `*_centavos` columns, delivery days as `date`. The app role can only insert into and read the ledger tables. Tables for later phases (`subscriptions`, `recovery_cases`, `messages`) wait for their phase. (§6, §7)
+  The tables Phase 1 needs from §6: customers, container types, products, prices, orders, order items, vehicles, compliance documents, routes, stops, LPG checks, the three ledgers, cash remittances, automation settings and runs, outbox and audit log. Money in integer `*_centavos` columns, delivery days as `date`. The app role can only insert into and read the ledger tables. Tables for later phases (`subscriptions`, `recovery_cases`, `messages`) wait for their phase. (§6, §7)
   *Done when:* the isolation test covers every new table, and a test proves updates and deletes on each ledger table are refused.
 
 - [ ] **0.7 Job worker** · on `dev`
@@ -141,7 +143,7 @@ Everything not listed here is committed straight to `dev`.
   *Done when:* a test job queued twice runs once.
 
 - [ ] **0.8 Login and roles** · `feature/auth`
-  Better Auth for owner and staff logins. Memberships with the roles `owner`, `staff`, `driver` and `platform_admin`, where one person can hold several. Role checks on the server for every dashboard page and action. Role changes are written to the audit log. (§2, §13)
+  Better Auth for owner and staff logins. Memberships with the roles `owner`, `staff`, `driver` and `platform_admin`, where one person can hold several. Role checks on the server for every dashboard page and action. Role changes are written to the audit log. Adds `created_by` to every station-owned table, as a reference to the users table that can be empty when a customer or a job made the row. That needs Better Auth user ids to be UUIDs. Finding which stations a user belongs to happens before `app.station_id` is set, so that lookup needs its own narrow policy or database function. (§2, §6, §13)
   *Done when:* tests show each role reaches only its own pages and actions.
 
 - [ ] **0.9 Driver PIN login** · `feature/auth`
@@ -149,7 +151,7 @@ Everything not listed here is committed straight to `dev`.
   *Done when:* tests for lockout and remote sign-out pass.
 
 - [ ] **0.10 Demo seed** · on `dev`
-  `pnpm db:seed` creates one demo station, marked as demo so metrics leave it out, selling water and LPG. It adds container types (5-gallon round and slim, and LPG 2.7, 5, 11, 22 and 50 kg by brand), products and prices, zones, 2 vehicles, 2 drivers, owner and staff logins, and 30 customers with landmarks. Opening container counts and opening balances are written as ledger entries. Running it twice is safe. (§5.5, §15)
+  `pnpm db:seed` creates one demo station, marked as demo so metrics leave it out, selling water and LPG. It adds container types (5-gallon round and slim, and LPG 2.7, 5, 11, 22 and 50 kg by brand), products and prices, zones, 2 vehicles, 2 drivers, owner and staff logins, and 30 customers with landmarks. Opening container counts and opening balances are written as ledger entries. Running it twice is safe. Row-level security is forced, so the seed writes each station's rows inside `withStation()`, even though it logs in as the owner. (§5.5, §15)
   *Done when:* `pnpm db:migrate` then `pnpm db:seed` works on an empty database on Windows.
 
 - [ ] **0.11 Server Docker files** · on `dev`
@@ -237,7 +239,7 @@ The steps are in the spec's order, because each one depends on the one before.
 ### Step 7: Public order page and private link
 
 - [ ] **1.18 Public order page** · `feature/public-order-page`
-  `/{station-slug}`, usable inside Messenger's built-in browser. First-time customers enter name, mobile number, address, landmark and an optional pin. They choose products, quantity, order type and empties, plus the brand of an LPG empty, then a delivery day and payment method, and see the total. Privacy notice. Entering a phone number never reveals whether the customer exists. Submissions are limited by phone number and IP address. Submitting twice creates one order. The station gets its order link and a printable QR sticker. Station details are only known at request time, so they stream in inside `<Suspense>`, which needs JavaScript to appear. Messenger's browser runs JavaScript, but check the page there. (§5.1, §5.5, §13)
+  `/{station-slug}`, usable inside Messenger's built-in browser. First-time customers enter name, mobile number, address, landmark and an optional pin. They choose products, quantity, order type and empties, plus the brand of an LPG empty, then a delivery day and payment method, and see the total. Privacy notice. Entering a phone number never reveals whether the customer exists. Submissions are limited by phone number and IP address. Submitting twice creates one order. The station gets its order link and a printable QR sticker. The page finds the station by its slug before any station is set, so it needs a narrow database function that returns only the station id for a slug. Station details are only known at request time, so they stream in inside `<Suspense>`, which needs JavaScript to appear. Messenger's browser runs JavaScript, but check the page there. (§5.1, §5.5, §13)
 
 - [ ] **1.19 Customer private link** · `feature/public-order-page`
   A long random token, with only its hash stored. Staff can replace it. It shows the last order ready to repeat in three taps or fewer, and the customer's own container count and balance. No balance, address or history is ever shown from a phone number alone. (§5.1, §13)

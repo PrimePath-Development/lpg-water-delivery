@@ -1,3 +1,4 @@
-// Drizzle table definitions. The first tables arrive with 0.5 (stations and
-// the RLS pattern) and 0.6 (the core schema).
-export {};
+// Drizzle table definitions. Station-owned tables use the helpers in
+// station-scoped.ts.
+export * from "./stations";
+export * from "./zones";

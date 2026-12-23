@@ -1,4 +1,4 @@
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgClient, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolConfig } from "pg";
 import { databaseEnv, readEnv } from "@/env";
 import * as schema from "./schema";
@@ -14,9 +14,13 @@ export function createDb(
   options: Omit<PoolConfig, "connectionString"> = {},
 ): { db: Database; close: () => Promise<void> } {
   const pool = new Pool({ connectionString, ...options });
+  return { db: dbOn(pool), close: () => pool.end() };
+}
+
+/** Drizzle over a pool or one open connection, with the app's settings. */
+export function dbOn(client: NodePgClient): Database {
   // Column names are snake_case in Postgres and camelCase in TypeScript.
-  const db = drizzle({ client: pool, schema, casing: "snake_case" });
-  return { db, close: () => pool.end() };
+  return drizzle({ client, schema, casing: "snake_case" });
 }
 
 let shared: Database | undefined;
