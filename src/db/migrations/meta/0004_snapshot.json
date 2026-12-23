@@ -1,0 +1,3009 @@
+{
+  "id": "daa52487-0e61-4982-a44b-63ceedcc63f2",
+  "prevId": "a7dd959e-1141-4413-9d0e-e8c3b825e8fc",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.stations": {
+      "name": "stations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lines": {
+          "name": "lines",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stations_slug_unique": {
+          "name": "stations_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "id = current_station_id()",
+          "withCheck": "id = current_station_id()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.zones": {
+      "name": "zones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivery_days": {
+          "name": "delivery_days",
+          "type": "smallint[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::smallint[]"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "zones_station_id_stations_id_fk": {
+          "name": "zones_station_id_stations_id_fk",
+          "tableFrom": "zones",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "zones_station_id_id_unique": {
+          "name": "zones_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "zones_station_id_name_unique": {
+          "name": "zones_station_id_name_unique",
+          "columns": [
+            "station_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "zones_delivery_days_are_weekdays": {
+          "name": "zones_delivery_days_are_weekdays",
+          "value": "\"zones\".\"delivery_days\" <@ '{1,2,3,4,5,6,7}'::smallint[]"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.customers": {
+      "name": "customers",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "landmark": {
+          "name": "landmark",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lat": {
+          "name": "lat",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lng": {
+          "name": "lng",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zone_id": {
+          "name": "zone_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'household'"
+        },
+        "credit_limit_centavos": {
+          "name": "credit_limit_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "container_allowance": {
+          "name": "container_allowance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_token_hash": {
+          "name": "link_token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "messaging_opt_out": {
+          "name": "messaging_opt_out",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "customers_station_id_stations_id_fk": {
+          "name": "customers_station_id_stations_id_fk",
+          "tableFrom": "customers",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "customers_zone_id_fk": {
+          "name": "customers_zone_id_fk",
+          "tableFrom": "customers",
+          "columnsFrom": [
+            "station_id",
+            "zone_id"
+          ],
+          "tableTo": "zones",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "customers_link_token_hash_unique": {
+          "name": "customers_link_token_hash_unique",
+          "columns": [
+            "link_token_hash"
+          ],
+          "nullsNotDistinct": false
+        },
+        "customers_station_id_id_unique": {
+          "name": "customers_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "customers_station_id_phone_unique": {
+          "name": "customers_station_id_phone_unique",
+          "columns": [
+            "station_id",
+            "phone"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "customers_type_valid": {
+          "name": "customers_type_valid",
+          "value": "\"customers\".\"type\" in ('household', 'office', 'reseller')"
+        },
+        "customers_credit_limit_not_negative": {
+          "name": "customers_credit_limit_not_negative",
+          "value": "\"customers\".\"credit_limit_centavos\" >= 0"
+        },
+        "customers_container_allowance_not_negative": {
+          "name": "customers_container_allowance_not_negative",
+          "value": "\"customers\".\"container_allowance\" >= 0"
+        },
+        "customers_pin_complete": {
+          "name": "customers_pin_complete",
+          "value": "(\"customers\".\"lat\" is null) = (\"customers\".\"lng\" is null)"
+        },
+        "customers_pin_in_range": {
+          "name": "customers_pin_in_range",
+          "value": "\"customers\".\"lat\" between -90 and 90 and \"customers\".\"lng\" between -180 and 180"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.container_types": {
+      "name": "container_types",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "line": {
+          "name": "line",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size_label": {
+          "name": "size_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "brand": {
+          "name": "brand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tare_kg": {
+          "name": "tare_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "net_kg": {
+          "name": "net_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deposit_centavos": {
+          "name": "deposit_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "container_types_station_id_stations_id_fk": {
+          "name": "container_types_station_id_stations_id_fk",
+          "tableFrom": "container_types",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "container_types_station_id_id_unique": {
+          "name": "container_types_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "container_types_station_id_line_size_brand_unique": {
+          "name": "container_types_station_id_line_size_brand_unique",
+          "columns": [
+            "station_id",
+            "line",
+            "size_label",
+            "brand"
+          ],
+          "nullsNotDistinct": true
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "container_types_deposit_not_negative": {
+          "name": "container_types_deposit_not_negative",
+          "value": "\"container_types\".\"deposit_centavos\" >= 0"
+        },
+        "container_types_weights_positive": {
+          "name": "container_types_weights_positive",
+          "value": "\"container_types\".\"tare_kg\" > 0 and \"container_types\".\"net_kg\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.prices": {
+      "name": "prices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_type": {
+          "name": "order_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_centavos": {
+          "name": "amount_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effective_from": {
+          "name": "effective_from",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "prices_station_id_stations_id_fk": {
+          "name": "prices_station_id_stations_id_fk",
+          "tableFrom": "prices",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "prices_product_id_fk": {
+          "name": "prices_product_id_fk",
+          "tableFrom": "prices",
+          "columnsFrom": [
+            "station_id",
+            "product_id"
+          ],
+          "tableTo": "products",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "prices_station_id_id_unique": {
+          "name": "prices_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "prices_product_order_type_effective_from_unique": {
+          "name": "prices_product_order_type_effective_from_unique",
+          "columns": [
+            "station_id",
+            "product_id",
+            "order_type",
+            "effective_from"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "prices_amount_not_negative": {
+          "name": "prices_amount_not_negative",
+          "value": "\"prices\".\"amount_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.products": {
+      "name": "products",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "line": {
+          "name": "line",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "container_type_id": {
+          "name": "container_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "products_station_id_stations_id_fk": {
+          "name": "products_station_id_stations_id_fk",
+          "tableFrom": "products",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "products_container_type_id_fk": {
+          "name": "products_container_type_id_fk",
+          "tableFrom": "products",
+          "columnsFrom": [
+            "station_id",
+            "container_type_id"
+          ],
+          "tableTo": "container_types",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "products_station_id_id_unique": {
+          "name": "products_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "products_station_id_name_unique": {
+          "name": "products_station_id_name_unique",
+          "columns": [
+            "station_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.order_items": {
+      "name": "order_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_type": {
+          "name": "order_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty_ordered": {
+          "name": "qty_ordered",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty_delivered": {
+          "name": "qty_delivered",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unit_price_centavos": {
+          "name": "unit_price_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "empties_expected": {
+          "name": "empties_expected",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "empty_container_type_id": {
+          "name": "empty_container_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "order_items_station_id_stations_id_fk": {
+          "name": "order_items_station_id_stations_id_fk",
+          "tableFrom": "order_items",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "order_items_order_id_fk": {
+          "name": "order_items_order_id_fk",
+          "tableFrom": "order_items",
+          "columnsFrom": [
+            "station_id",
+            "order_id"
+          ],
+          "tableTo": "orders",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "order_items_product_id_fk": {
+          "name": "order_items_product_id_fk",
+          "tableFrom": "order_items",
+          "columnsFrom": [
+            "station_id",
+            "product_id"
+          ],
+          "tableTo": "products",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "order_items_empty_container_type_id_fk": {
+          "name": "order_items_empty_container_type_id_fk",
+          "tableFrom": "order_items",
+          "columnsFrom": [
+            "station_id",
+            "empty_container_type_id"
+          ],
+          "tableTo": "container_types",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "order_items_station_id_id_unique": {
+          "name": "order_items_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "order_items_qty_ordered_positive": {
+          "name": "order_items_qty_ordered_positive",
+          "value": "\"order_items\".\"qty_ordered\" > 0"
+        },
+        "order_items_qty_delivered_not_negative": {
+          "name": "order_items_qty_delivered_not_negative",
+          "value": "\"order_items\".\"qty_delivered\" >= 0"
+        },
+        "order_items_unit_price_not_negative": {
+          "name": "order_items_unit_price_not_negative",
+          "value": "\"order_items\".\"unit_price_centavos\" >= 0"
+        },
+        "order_items_empties_expected_not_negative": {
+          "name": "order_items_empties_expected_not_negative",
+          "value": "\"order_items\".\"empties_expected\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.orders": {
+      "name": "orders",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payment_method": {
+          "name": "payment_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivery_date": {
+          "name": "delivery_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_centavos": {
+          "name": "total_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "orders_station_id_stations_id_fk": {
+          "name": "orders_station_id_stations_id_fk",
+          "tableFrom": "orders",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "orders_customer_id_fk": {
+          "name": "orders_customer_id_fk",
+          "tableFrom": "orders",
+          "columnsFrom": [
+            "station_id",
+            "customer_id"
+          ],
+          "tableTo": "customers",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "orders_station_id_id_unique": {
+          "name": "orders_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "orders_station_id_idempotency_key_unique": {
+          "name": "orders_station_id_idempotency_key_unique",
+          "columns": [
+            "station_id",
+            "idempotency_key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "orders_status_valid": {
+          "name": "orders_status_valid",
+          "value": "\"orders\".\"status\" in ('pending', 'confirmed', 'assigned', 'out_for_delivery', 'delivered', 'cancelled', 'failed')"
+        },
+        "orders_source_valid": {
+          "name": "orders_source_valid",
+          "value": "\"orders\".\"source\" in ('web', 'staff', 'subscription', 'messenger')"
+        },
+        "orders_payment_method_valid": {
+          "name": "orders_payment_method_valid",
+          "value": "\"orders\".\"payment_method\" in ('cash', 'transfer')"
+        },
+        "orders_total_not_negative": {
+          "name": "orders_total_not_negative",
+          "value": "\"orders\".\"total_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.compliance_documents": {
+      "name": "compliance_documents",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "number": {
+          "name": "number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_on": {
+          "name": "issued_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_on": {
+          "name": "expires_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "compliance_documents_station_id_stations_id_fk": {
+          "name": "compliance_documents_station_id_stations_id_fk",
+          "tableFrom": "compliance_documents",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "compliance_documents_station_id_id_unique": {
+          "name": "compliance_documents_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "compliance_documents_kind_valid": {
+          "name": "compliance_documents_kind_valid",
+          "value": "\"compliance_documents\".\"kind\" in ('doe_license', 'sanitary_permit', 'water_test', 'scale_calibration', 'driver_training')"
+        },
+        "compliance_documents_subject_only_for_training": {
+          "name": "compliance_documents_subject_only_for_training",
+          "value": "(\"compliance_documents\".\"kind\" = 'driver_training') = (\"compliance_documents\".\"subject_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vehicles": {
+      "name": "vehicles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_load_kg": {
+          "name": "max_load_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "vehicles_station_id_stations_id_fk": {
+          "name": "vehicles_station_id_stations_id_fk",
+          "tableFrom": "vehicles",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vehicles_station_id_id_unique": {
+          "name": "vehicles_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "vehicles_station_id_name_unique": {
+          "name": "vehicles_station_id_name_unique",
+          "columns": [
+            "station_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "vehicles_max_load_positive": {
+          "name": "vehicles_max_load_positive",
+          "value": "\"vehicles\".\"max_load_kg\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cash_remittances": {
+      "name": "cash_remittances",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "driver_id": {
+          "name": "driver_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivery_date": {
+          "name": "delivery_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expected_centavos": {
+          "name": "expected_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actual_centavos": {
+          "name": "actual_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cash_remittances_station_id_stations_id_fk": {
+          "name": "cash_remittances_station_id_stations_id_fk",
+          "tableFrom": "cash_remittances",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "cash_remittances_station_id_id_unique": {
+          "name": "cash_remittances_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "cash_remittances_station_id_driver_id_delivery_date_unique": {
+          "name": "cash_remittances_station_id_driver_id_delivery_date_unique",
+          "columns": [
+            "station_id",
+            "driver_id",
+            "delivery_date"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "cash_remittances_expected_not_negative": {
+          "name": "cash_remittances_expected_not_negative",
+          "value": "\"cash_remittances\".\"expected_centavos\" >= 0"
+        },
+        "cash_remittances_actual_not_negative": {
+          "name": "cash_remittances_actual_not_negative",
+          "value": "\"cash_remittances\".\"actual_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.lpg_checks": {
+      "name": "lpg_checks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stop_id": {
+          "name": "stop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "container_type_id": {
+          "name": "container_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seal_ok": {
+          "name": "seal_ok",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "no_visible_damage": {
+          "name": "no_visible_damage",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tare_kg": {
+          "name": "tare_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expected_gross_kg": {
+          "name": "expected_gross_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actual_gross_kg": {
+          "name": "actual_gross_kg",
+          "type": "numeric(7, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "leak_test_ok": {
+          "name": "leak_test_ok",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reject_reason": {
+          "name": "reject_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "photo_key": {
+          "name": "photo_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "lpg_checks_station_id_stations_id_fk": {
+          "name": "lpg_checks_station_id_stations_id_fk",
+          "tableFrom": "lpg_checks",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "lpg_checks_stop_id_fk": {
+          "name": "lpg_checks_stop_id_fk",
+          "tableFrom": "lpg_checks",
+          "columnsFrom": [
+            "station_id",
+            "stop_id"
+          ],
+          "tableTo": "stops",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "lpg_checks_container_type_id_fk": {
+          "name": "lpg_checks_container_type_id_fk",
+          "tableFrom": "lpg_checks",
+          "columnsFrom": [
+            "station_id",
+            "container_type_id"
+          ],
+          "tableTo": "container_types",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "lpg_checks_station_id_id_unique": {
+          "name": "lpg_checks_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "lpg_checks_result_valid": {
+          "name": "lpg_checks_result_valid",
+          "value": "\"lpg_checks\".\"result\" in ('passed', 'rejected')"
+        },
+        "lpg_checks_passed_means_all_checks_passed": {
+          "name": "lpg_checks_passed_means_all_checks_passed",
+          "value": "\"lpg_checks\".\"result\" <> 'passed' or (\"lpg_checks\".\"seal_ok\" and \"lpg_checks\".\"no_visible_damage\" and \"lpg_checks\".\"leak_test_ok\" is true\n        and \"lpg_checks\".\"tare_kg\" is not null and \"lpg_checks\".\"expected_gross_kg\" is not null and \"lpg_checks\".\"actual_gross_kg\" is not null)"
+        },
+        "lpg_checks_rejected_has_reason": {
+          "name": "lpg_checks_rejected_has_reason",
+          "value": "(\"lpg_checks\".\"result\" = 'rejected') = (\"lpg_checks\".\"reject_reason\" is not null)"
+        },
+        "lpg_checks_weights_positive": {
+          "name": "lpg_checks_weights_positive",
+          "value": "\"lpg_checks\".\"tare_kg\" > 0 and \"lpg_checks\".\"expected_gross_kg\" > 0 and \"lpg_checks\".\"actual_gross_kg\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.routes": {
+      "name": "routes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivery_date": {
+          "name": "delivery_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "driver_id": {
+          "name": "driver_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'planned'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "routes_station_id_stations_id_fk": {
+          "name": "routes_station_id_stations_id_fk",
+          "tableFrom": "routes",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "routes_vehicle_id_fk": {
+          "name": "routes_vehicle_id_fk",
+          "tableFrom": "routes",
+          "columnsFrom": [
+            "station_id",
+            "vehicle_id"
+          ],
+          "tableTo": "vehicles",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "routes_station_id_id_unique": {
+          "name": "routes_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "routes_station_id_delivery_date_driver_id_unique": {
+          "name": "routes_station_id_delivery_date_driver_id_unique",
+          "columns": [
+            "station_id",
+            "delivery_date",
+            "driver_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "routes_status_valid": {
+          "name": "routes_status_valid",
+          "value": "\"routes\".\"status\" in ('planned', 'in_progress', 'finished')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.stops": {
+      "name": "stops",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "route_id": {
+          "name": "route_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "fail_reason": {
+          "name": "fail_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stops_station_id_stations_id_fk": {
+          "name": "stops_station_id_stations_id_fk",
+          "tableFrom": "stops",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "stops_route_id_fk": {
+          "name": "stops_route_id_fk",
+          "tableFrom": "stops",
+          "columnsFrom": [
+            "station_id",
+            "route_id"
+          ],
+          "tableTo": "routes",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "stops_order_id_fk": {
+          "name": "stops_order_id_fk",
+          "tableFrom": "stops",
+          "columnsFrom": [
+            "station_id",
+            "order_id"
+          ],
+          "tableTo": "orders",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stops_station_id_id_unique": {
+          "name": "stops_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "stops_kind_valid": {
+          "name": "stops_kind_valid",
+          "value": "\"stops\".\"kind\" in ('delivery', 'pickup')"
+        },
+        "stops_status_valid": {
+          "name": "stops_status_valid",
+          "value": "\"stops\".\"status\" in ('pending', 'completed', 'failed')"
+        },
+        "stops_fail_reason_valid": {
+          "name": "stops_fail_reason_valid",
+          "value": "\"stops\".\"fail_reason\" in ('nobody_home', 'refused', 'no_money', 'wrong_address', 'other')"
+        },
+        "stops_position_not_negative": {
+          "name": "stops_position_not_negative",
+          "value": "\"stops\".\"position\" >= 0"
+        },
+        "stops_delivery_has_order": {
+          "name": "stops_delivery_has_order",
+          "value": "\"stops\".\"kind\" <> 'delivery' or \"stops\".\"order_id\" is not null"
+        },
+        "stops_fail_reason_when_failed": {
+          "name": "stops_fail_reason_when_failed",
+          "value": "(\"stops\".\"status\" = 'failed') = (\"stops\".\"fail_reason\" is not null)"
+        },
+        "stops_completed_at_when_done": {
+          "name": "stops_completed_at_when_done",
+          "value": "(\"stops\".\"status\" = 'pending') = (\"stops\".\"completed_at\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.account_entries": {
+      "name": "account_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_centavos": {
+          "name": "amount_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stop_id": {
+          "name": "stop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reverses_id": {
+          "name": "reverses_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "account_entries_station_id_stations_id_fk": {
+          "name": "account_entries_station_id_stations_id_fk",
+          "tableFrom": "account_entries",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "account_entries_customer_id_fk": {
+          "name": "account_entries_customer_id_fk",
+          "tableFrom": "account_entries",
+          "columnsFrom": [
+            "station_id",
+            "customer_id"
+          ],
+          "tableTo": "customers",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "account_entries_stop_id_fk": {
+          "name": "account_entries_stop_id_fk",
+          "tableFrom": "account_entries",
+          "columnsFrom": [
+            "station_id",
+            "stop_id"
+          ],
+          "tableTo": "stops",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "account_entries_reverses_id_fk": {
+          "name": "account_entries_reverses_id_fk",
+          "tableFrom": "account_entries",
+          "columnsFrom": [
+            "station_id",
+            "reverses_id"
+          ],
+          "tableTo": "account_entries",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "account_entries_station_id_id_unique": {
+          "name": "account_entries_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "account_entries_reverses_id_unique": {
+          "name": "account_entries_reverses_id_unique",
+          "columns": [
+            "reverses_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "account_entries_kind_valid": {
+          "name": "account_entries_kind_valid",
+          "value": "\"account_entries\".\"kind\" in ('charge', 'payment', 'adjustment', 'reversal')"
+        },
+        "account_entries_method_valid": {
+          "name": "account_entries_method_valid",
+          "value": "\"account_entries\".\"method\" in ('cash', 'transfer')"
+        },
+        "account_entries_amount_not_zero": {
+          "name": "account_entries_amount_not_zero",
+          "value": "\"account_entries\".\"amount_centavos\" <> 0"
+        },
+        "account_entries_charge_positive": {
+          "name": "account_entries_charge_positive",
+          "value": "\"account_entries\".\"kind\" <> 'charge' or \"account_entries\".\"amount_centavos\" > 0"
+        },
+        "account_entries_payment_negative": {
+          "name": "account_entries_payment_negative",
+          "value": "\"account_entries\".\"kind\" <> 'payment' or \"account_entries\".\"amount_centavos\" < 0"
+        },
+        "account_entries_method_for_payment": {
+          "name": "account_entries_method_for_payment",
+          "value": "(\"account_entries\".\"kind\" = 'payment') = (\"account_entries\".\"method\" is not null)"
+        },
+        "account_entries_reversal_points_back": {
+          "name": "account_entries_reversal_points_back",
+          "value": "(\"account_entries\".\"kind\" = 'reversal') = (\"account_entries\".\"reverses_id\" is not null)"
+        },
+        "account_entries_reason_and_user": {
+          "name": "account_entries_reason_and_user",
+          "value": "\"account_entries\".\"kind\" not in ('adjustment', 'reversal') or (\"account_entries\".\"reason\" is not null and \"account_entries\".\"created_by\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.container_movements": {
+      "name": "container_movements",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "container_type_id": {
+          "name": "container_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_kind": {
+          "name": "from_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_id": {
+          "name": "from_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to_kind": {
+          "name": "to_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "to_id": {
+          "name": "to_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms": {
+          "name": "terms",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stop_id": {
+          "name": "stop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_event_id": {
+          "name": "client_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reverses_id": {
+          "name": "reverses_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "container_movements_station_id_stations_id_fk": {
+          "name": "container_movements_station_id_stations_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "container_movements_container_type_id_fk": {
+          "name": "container_movements_container_type_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id",
+            "container_type_id"
+          ],
+          "tableTo": "container_types",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "container_movements_from_id_fk": {
+          "name": "container_movements_from_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id",
+            "from_id"
+          ],
+          "tableTo": "customers",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "container_movements_to_id_fk": {
+          "name": "container_movements_to_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id",
+            "to_id"
+          ],
+          "tableTo": "customers",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "container_movements_stop_id_fk": {
+          "name": "container_movements_stop_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id",
+            "stop_id"
+          ],
+          "tableTo": "stops",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "container_movements_reverses_id_fk": {
+          "name": "container_movements_reverses_id_fk",
+          "tableFrom": "container_movements",
+          "columnsFrom": [
+            "station_id",
+            "reverses_id"
+          ],
+          "tableTo": "container_movements",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "container_movements_station_id_id_unique": {
+          "name": "container_movements_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "container_movements_reverses_id_unique": {
+          "name": "container_movements_reverses_id_unique",
+          "columns": [
+            "reverses_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "container_movements_from_kind_valid": {
+          "name": "container_movements_from_kind_valid",
+          "value": "\"container_movements\".\"from_kind\" in ('station', 'customer', 'supplier', 'external', 'written_off')"
+        },
+        "container_movements_to_kind_valid": {
+          "name": "container_movements_to_kind_valid",
+          "value": "\"container_movements\".\"to_kind\" in ('station', 'customer', 'supplier', 'external', 'written_off')"
+        },
+        "container_movements_state_valid": {
+          "name": "container_movements_state_valid",
+          "value": "\"container_movements\".\"state\" in ('full', 'empty')"
+        },
+        "container_movements_terms_valid": {
+          "name": "container_movements_terms_valid",
+          "value": "\"container_movements\".\"terms\" in ('lent', 'deposit', 'customer_owned')"
+        },
+        "container_movements_qty_positive": {
+          "name": "container_movements_qty_positive",
+          "value": "\"container_movements\".\"qty\" > 0"
+        },
+        "container_movements_from_id_for_customer": {
+          "name": "container_movements_from_id_for_customer",
+          "value": "(\"container_movements\".\"from_kind\" = 'customer') = (\"container_movements\".\"from_id\" is not null)"
+        },
+        "container_movements_to_id_for_customer": {
+          "name": "container_movements_to_id_for_customer",
+          "value": "(\"container_movements\".\"to_kind\" = 'customer') = (\"container_movements\".\"to_id\" is not null)"
+        },
+        "container_movements_goes_somewhere": {
+          "name": "container_movements_goes_somewhere",
+          "value": "\"container_movements\".\"from_kind\" <> \"container_movements\".\"to_kind\" or \"container_movements\".\"from_id\" is distinct from \"container_movements\".\"to_id\""
+        },
+        "container_movements_reversal_has_reason_and_user": {
+          "name": "container_movements_reversal_has_reason_and_user",
+          "value": "\"container_movements\".\"reverses_id\" is null or (\"container_movements\".\"reason\" is not null and \"container_movements\".\"created_by\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.deposit_entries": {
+      "name": "deposit_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "container_type_id": {
+          "name": "container_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_centavos": {
+          "name": "amount_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reverses_id": {
+          "name": "reverses_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "deposit_entries_station_id_stations_id_fk": {
+          "name": "deposit_entries_station_id_stations_id_fk",
+          "tableFrom": "deposit_entries",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "deposit_entries_customer_id_fk": {
+          "name": "deposit_entries_customer_id_fk",
+          "tableFrom": "deposit_entries",
+          "columnsFrom": [
+            "station_id",
+            "customer_id"
+          ],
+          "tableTo": "customers",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "deposit_entries_container_type_id_fk": {
+          "name": "deposit_entries_container_type_id_fk",
+          "tableFrom": "deposit_entries",
+          "columnsFrom": [
+            "station_id",
+            "container_type_id"
+          ],
+          "tableTo": "container_types",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "deposit_entries_reverses_id_fk": {
+          "name": "deposit_entries_reverses_id_fk",
+          "tableFrom": "deposit_entries",
+          "columnsFrom": [
+            "station_id",
+            "reverses_id"
+          ],
+          "tableTo": "deposit_entries",
+          "columnsTo": [
+            "station_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "deposit_entries_station_id_id_unique": {
+          "name": "deposit_entries_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "deposit_entries_reverses_id_unique": {
+          "name": "deposit_entries_reverses_id_unique",
+          "columns": [
+            "reverses_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "deposit_entries_kind_valid": {
+          "name": "deposit_entries_kind_valid",
+          "value": "\"deposit_entries\".\"kind\" in ('received', 'refunded', 'applied', 'reversal')"
+        },
+        "deposit_entries_amount_not_zero": {
+          "name": "deposit_entries_amount_not_zero",
+          "value": "\"deposit_entries\".\"amount_centavos\" <> 0"
+        },
+        "deposit_entries_received_positive": {
+          "name": "deposit_entries_received_positive",
+          "value": "\"deposit_entries\".\"kind\" <> 'received' or \"deposit_entries\".\"amount_centavos\" > 0"
+        },
+        "deposit_entries_refunded_or_applied_negative": {
+          "name": "deposit_entries_refunded_or_applied_negative",
+          "value": "\"deposit_entries\".\"kind\" not in ('refunded', 'applied') or \"deposit_entries\".\"amount_centavos\" < 0"
+        },
+        "deposit_entries_reversal_points_back": {
+          "name": "deposit_entries_reversal_points_back",
+          "value": "(\"deposit_entries\".\"kind\" = 'reversal') = (\"deposit_entries\".\"reverses_id\" is not null)"
+        },
+        "deposit_entries_reversal_has_reason_and_user": {
+          "name": "deposit_entries_reversal_has_reason_and_user",
+          "value": "\"deposit_entries\".\"kind\" <> 'reversal' or (\"deposit_entries\".\"reason\" is not null and \"deposit_entries\".\"created_by\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.automation_runs": {
+      "name": "automation_runs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "result": {
+          "name": "result",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "automation_runs_station_id_stations_id_fk": {
+          "name": "automation_runs_station_id_stations_id_fk",
+          "tableFrom": "automation_runs",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "automation_runs_station_id_id_unique": {
+          "name": "automation_runs_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "automation_runs_station_id_key_idempotency_key_unique": {
+          "name": "automation_runs_station_id_key_idempotency_key_unique",
+          "columns": [
+            "station_id",
+            "key",
+            "idempotency_key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "automation_runs_status_valid": {
+          "name": "automation_runs_status_valid",
+          "value": "\"automation_runs\".\"status\" in ('running', 'succeeded', 'failed', 'skipped')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.automation_settings": {
+      "name": "automation_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "automation_settings_station_id_stations_id_fk": {
+          "name": "automation_settings_station_id_stations_id_fk",
+          "tableFrom": "automation_settings",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "automation_settings_station_id_id_unique": {
+          "name": "automation_settings_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        },
+        "automation_settings_station_id_key_unique": {
+          "name": "automation_settings_station_id_key_unique",
+          "columns": [
+            "station_id",
+            "key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.outbox": {
+      "name": "outbox",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event": {
+          "name": "event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "outbox_station_id_stations_id_fk": {
+          "name": "outbox_station_id_stations_id_fk",
+          "tableFrom": "outbox",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "outbox_station_id_id_unique": {
+          "name": "outbox_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {
+        "outbox_status_valid": {
+          "name": "outbox_status_valid",
+          "value": "\"outbox\".\"status\" in ('pending', 'sent', 'failed')"
+        },
+        "outbox_attempts_not_negative": {
+          "name": "outbox_attempts_not_negative",
+          "value": "\"outbox\".\"attempts\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.audit_log": {
+      "name": "audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "station_id": {
+          "name": "station_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity": {
+          "name": "entity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "before": {
+          "name": "before",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "audit_log_station_id_stations_id_fk": {
+          "name": "audit_log_station_id_stations_id_fk",
+          "tableFrom": "audit_log",
+          "columnsFrom": [
+            "station_id"
+          ],
+          "tableTo": "stations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "audit_log_station_id_id_unique": {
+          "name": "audit_log_station_id_id_unique",
+          "columns": [
+            "station_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "station_isolation": {
+          "name": "station_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "station_id = current_station_id()",
+          "withCheck": "station_id = current_station_id()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

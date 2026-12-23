@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { escapeIdentifier, type Client } from "pg";
 import { dbOn } from "@/db/client";
+import { REFUSED, addStation, attempt, hasPrivilege, probe, setStation } from "./sql";
 import { fixtures } from "./tenant-fixtures";
 
 // The tenant isolation check (CLAUDE.md rule 6, spec §16 "Tenancy").
@@ -18,8 +19,6 @@ export const TENANT_TABLE = "stations";
  * listed here and has no station_id column fails the structure test.
  */
 export const PLATFORM_TABLES: Record<string, string> = {};
-
-const RLS_VIOLATION = "42501";
 
 export interface TableShape {
   table: string;
@@ -101,6 +100,34 @@ export function shapeProblems(shapes: TableShape[]): string[] {
 }
 
 /**
+ * Problems with references between station-owned tables. A foreign key that
+ * leaves out station_id would let a row point at another station's row,
+ * because foreign key checks do not apply row-level security.
+ */
+export async function referenceProblems(client: Client): Promise<string[]> {
+  const { rows } = await client.query<{ name: string; table: string; target: string; sameStation: boolean }>(`
+    select fk.conname as name, src.relname as "table", dst.relname as target,
+           exists (
+             select 1 from unnest(fk.conkey, fk.confkey) as k(src_att, dst_att)
+             where k.src_att = sa.attnum and k.dst_att = da.attnum
+           ) as "sameStation"
+    from pg_constraint fk
+    join pg_class src on src.oid = fk.conrelid
+    join pg_class dst on dst.oid = fk.confrelid
+    join pg_namespace n on n.oid = src.relnamespace
+    join pg_attribute sa on sa.attrelid = src.oid and sa.attname = 'station_id' and not sa.attisdropped
+    join pg_attribute da on da.attrelid = dst.oid and da.attname = 'station_id' and not da.attisdropped
+    where fk.contype = 'f' and n.nspname = 'public'
+    order by 2, 1`);
+  return rows
+    .filter((r) => !r.sameStation)
+    .map(
+      (r) =>
+        `${r.table}: foreign key ${r.name} to ${r.target} leaves out station_id, so a row could point at another station's row. Use sameStation()`,
+    );
+}
+
+/**
  * Runs the isolation check on every isolated table and returns what went
  * wrong, one sentence per problem, each starting with the table name.
  * Call it inside a transaction that the caller rolls back.
@@ -114,14 +141,7 @@ export async function isolationProblems(client: Client): Promise<string[]> {
     [stationA, "A"],
     [stationB, "B"],
   ] as const) {
-    await setStation(client, station);
-    const added = await attempt(client, () =>
-      client.query("insert into stations (id, name, slug) values ($1, $2, $3)", [
-        station,
-        `Isolation station ${label}`,
-        `isolation-${station}`,
-      ]),
-    );
+    const added = await attempt(client, () => addStation(client, station, `Isolation station ${label}`));
     if (!added.ok) {
       problems.push(`${TENANT_TABLE}: station ${label} cannot add itself (error ${added.code})`);
       return problems;
@@ -211,7 +231,7 @@ async function rowProblems(client: Client, check: RowCheck): Promise<string[]> {
 
     const move = await probe(client, `update ${t} set ${col} = $1 where id = $2`, [stationB, rowA]);
     if (move.ok && move.rowCount > 0) say("station A can move its own row to station B");
-    else if (!move.ok && move.code !== RLS_VIOLATION) {
+    else if (!move.ok && move.code !== REFUSED) {
       say(`moving a row to station B gave error ${move.code} instead of being refused by row-level security`);
     }
   }
@@ -235,7 +255,7 @@ async function rowProblems(client: Client, check: RowCheck): Promise<string[]> {
     [JSON.stringify(changes), rowA],
   );
   if (insert.ok && insert.rowCount > 0) say("station A can add a row for another station");
-  else if (!insert.ok && insert.code !== RLS_VIOLATION) {
+  else if (!insert.ok && insert.code !== REFUSED) {
     say(`adding a row for another station gave error ${insert.code} instead of being refused by row-level security`);
   }
 
@@ -245,60 +265,4 @@ async function rowProblems(client: Client, check: RowCheck): Promise<string[]> {
   else if (Number(unset.rows[0]?.n) !== 0) say("rows are visible with no station set");
 
   return problems;
-}
-
-/** Sets app.station_id until the end of the current transaction, as withStation() does. */
-async function setStation(client: Client, stationId: string | null): Promise<void> {
-  await client.query("select set_config('app.station_id', $1, true)", [stationId ?? ""]);
-}
-
-async function hasPrivilege(client: Client, table: string, privilege: string): Promise<boolean> {
-  const { rows } = await client.query<{ allowed: boolean }>(
-    "select has_table_privilege(current_user, $1, $2) as allowed",
-    [`public.${escapeIdentifier(table)}`, privilege],
-  );
-  return rows[0]?.allowed === true;
-}
-
-type Probe =
-  | { ok: true; rowCount: number; rows: Record<string, unknown>[] }
-  | { ok: false; code: string | undefined };
-
-/** Runs one statement and undoes it, whether it worked or not. */
-async function probe(client: Client, text: string, values: unknown[] = []): Promise<Probe> {
-  await client.query("savepoint isolation_probe");
-  try {
-    const result = await client.query(text, values);
-    return { ok: true, rowCount: result.rowCount ?? 0, rows: result.rows };
-  } catch (error) {
-    return { ok: false, code: errorCode(error) };
-  } finally {
-    await client.query("rollback to savepoint isolation_probe");
-  }
-}
-
-type Attempt<T> = { ok: true; value: T } | { ok: false; code: string | undefined };
-
-/** Runs `work` and keeps what it did if it worked. A failure does not end the transaction. */
-async function attempt<T>(client: Client, work: () => Promise<T>): Promise<Attempt<T>> {
-  await client.query("savepoint isolation_attempt");
-  try {
-    const value = await work();
-    await client.query("release savepoint isolation_attempt");
-    return { ok: true, value };
-  } catch (error) {
-    await client.query("rollback to savepoint isolation_attempt");
-    return { ok: false, code: errorCode(error) };
-  }
-}
-
-/** The Postgres error code, which Drizzle keeps on the cause. */
-function errorCode(error: unknown): string | undefined {
-  let current: unknown = error;
-  while (current && typeof current === "object") {
-    const code = (current as { code?: unknown }).code;
-    if (typeof code === "string") return code;
-    current = (current as { cause?: unknown }).cause;
-  }
-  return undefined;
 }

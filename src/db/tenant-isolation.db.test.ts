@@ -1,28 +1,18 @@
-import { Client, escapeIdentifier } from "pg";
+import { escapeIdentifier, type Client } from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import { isolationProblems, shapeProblems, tableShapes } from "../../tests/db/isolation";
+import {
+  isolationProblems,
+  referenceProblems,
+  shapeProblems,
+  tableShapes,
+} from "../../tests/db/isolation";
+import { connect, rolledBack } from "../../tests/db/sql";
 
 // CLAUDE.md rule 6 and spec §16: station A cannot read or write station B's
 // data in any tenant table. New tables are found automatically; each needs a
 // fixture in tests/db/tenant-fixtures.ts.
 
 const { appUrl, ownerUrl } = inject("testDatabase");
-
-async function connect(url: string): Promise<Client> {
-  const client = new Client({ connectionString: url });
-  await client.connect();
-  return client;
-}
-
-/** Runs `work` in a transaction and always rolls it back. */
-async function rolledBack<T>(client: Client, work: () => Promise<T>): Promise<T> {
-  await client.query("begin");
-  try {
-    return await work();
-  } finally {
-    await client.query("rollback");
-  }
-}
 
 async function listPolicies(): Promise<{ table: string; policy: string }[]> {
   const client = await connect(ownerUrl);
@@ -56,6 +46,10 @@ afterAll(async () => {
 describe("tenant isolation", () => {
   it("every table belongs to a station, or is listed as a platform table, and is protected", async () => {
     expect(shapeProblems(await tableShapes(app))).toEqual([]);
+  });
+
+  it("every reference between station tables stays within one station", async () => {
+    expect(await referenceProblems(app)).toEqual([]);
   });
 
   it("keeps station A out of station B's rows for the app role", async () => {

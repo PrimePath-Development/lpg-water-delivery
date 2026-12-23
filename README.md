@@ -9,8 +9,8 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 ## Status
 
 - **Current phase:** Phase 0 (setup)
-- **Work branch:** `feature/database-and-rls` (0.4 to 0.6, merges back into `dev` when all three are done)
-- **Next feature:** 0.6 Core schema, on `feature/database-and-rls`
+- **Work branch:** `feature/database-and-rls` is finished (0.4 to 0.6) and waiting for review before it merges into `dev`
+- **Next feature:** 0.7 Job worker, on `dev` after the merge
 
 ## Getting started (Windows laptop)
 
@@ -84,7 +84,7 @@ Features are still built one at a time, in the order listed below. What changes 
 
 Never edit a migration that has already been applied. Add a new one.
 
-**Adding a table that holds a station's data:** build it with `stationColumns()` and `stationIsolation()` from `src/db/schema/station-scoped.ts`, then run `pnpm db:generate`. Add `ALTER TABLE "<table>" FORCE ROW LEVEL SECURITY;` to the new migration by hand, because drizzle-kit cannot. Then add a fixture for the table in `tests/db/tenant-fixtures.ts`. The tenant isolation test finds the table on its own and fails until all of this is done. A table that holds no station's data goes in `PLATFORM_TABLES` in `tests/db/isolation.ts`, with the reason.
+**Adding a table that holds a station's data:** build it with `stationColumns()` and `stationRules()` from `src/db/schema/station-scoped.ts`. Point at other station tables with `sameStation()`, never `.references()`. Run `pnpm db:generate` and read the SQL: drizzle-kit can put a new unique key after the foreign keys that need it, so move it up if so. Force row-level security on the new table (`ALTER TABLE "<table>" FORCE ROW LEVEL SECURITY;`) in that migration, or in a custom one right after it (`pnpm db:generate --custom`), because drizzle-kit cannot. Then add a fixture for the table in `tests/db/tenant-fixtures.ts`. The tenant isolation test finds the table on its own and fails until all of this is done. A table that holds no station's data goes in `PLATFORM_TABLES` in `tests/db/isolation.ts`, with the reason. An append-only table also goes in the list in `src/db/append-only.db.test.ts` and gets the triggers from migration 0004.
 
 ---
 
@@ -134,16 +134,16 @@ Everything not listed here is committed straight to `dev`.
   The `stations` table, `zones` as the first table that belongs to a station, and the row-level security pattern: every tenant table has `station_id`, RLS switched on and forced, and a policy on `app.station_id` through `current_station_id()`, which returns nothing outside `withStation()`. One test finds every table with a `station_id` column and proves station A cannot read or write station B's rows. Plan, then failing test, then code. (§6, §13, CLAUDE.md rule 6)
   *Done when:* the isolation test passes, and fails when any single policy is dropped.
 
-- [ ] **0.6 Core schema** · `feature/database-and-rls`
-  The tables Phase 1 needs from §6: customers, container types, products, prices, orders, order items, vehicles, compliance documents, routes, stops, LPG checks, the three ledgers, cash remittances, automation settings and runs, outbox and audit log. Money in integer `*_centavos` columns, delivery days as `date`. The app role can only insert into and read the ledger tables. Tables for later phases (`subscriptions`, `recovery_cases`, `messages`) wait for their phase. (§6, §7)
+- [x] **0.6 Core schema** · `feature/database-and-rls`
+  The tables Phase 1 needs from §6: customers, container types, products, prices, orders, order items, vehicles, compliance documents, routes, stops, LPG checks, the three ledgers, cash remittances, automation settings and runs, outbox and audit log. Money in integer `*_centavos` columns, delivery days as `date`. Every reference between station tables includes `station_id`, so no row can point at another station's row. The ledgers and the audit log are append-only: the app role can only insert into and read them, and a trigger refuses changes from every role. A reversal points at the entry it reverses, with a reason and a user. Tables for later phases (`subscriptions`, `recovery_cases`, `messages`) wait for their phase. (§6, §7)
   *Done when:* the isolation test covers every new table, and a test proves updates and deletes on each ledger table are refused.
 
 - [ ] **0.7 Job worker** · on `dev`
-  `pnpm worker` starts pg-boss, registers jobs from `src/jobs/` and shuts down cleanly. A shared job wrapper checks the station's off switch and writes an `automation_runs` row with an idempotency key. (§9, CLAUDE.md "Automation")
+  `pnpm worker` starts pg-boss, registers jobs from `src/jobs/` and shuts down cleanly. A shared job wrapper checks the station's off switch and writes an `automation_runs` row with an idempotency key. Each job runs for one station inside `withStation()`. Finding work across all stations, such as which stations are due a job or have unsent outbox events, happens before any station is set, so it needs a narrow database function. (§9, CLAUDE.md "Automation")
   *Done when:* a test job queued twice runs once.
 
 - [ ] **0.8 Login and roles** · `feature/auth`
-  Better Auth for owner and staff logins. Memberships with the roles `owner`, `staff`, `driver` and `platform_admin`, where one person can hold several. Role checks on the server for every dashboard page and action. Role changes are written to the audit log. Adds `created_by` to every station-owned table, as a reference to the users table that can be empty when a customer or a job made the row. That needs Better Auth user ids to be UUIDs. Finding which stations a user belongs to happens before `app.station_id` is set, so that lookup needs its own narrow policy or database function. (§2, §6, §13)
+  Better Auth for owner and staff logins. Memberships with the roles `owner`, `staff`, `driver` and `platform_admin`, where one person can hold several. Role checks on the server for every dashboard page and action. Role changes are written to the audit log. Adds foreign keys to the users table from `created_by` on every station-owned table, `routes.driver_id`, `cash_remittances.driver_id` and `compliance_documents.subject_id`. These columns exist from 0.6 as plain UUIDs, so Better Auth user ids must be UUIDs. Finding which stations a user belongs to happens before `app.station_id` is set, so that lookup needs its own narrow policy or database function. (§2, §6, §13)
   *Done when:* tests show each role reaches only its own pages and actions.
 
 - [ ] **0.9 Driver PIN login** · `feature/auth`
@@ -218,11 +218,11 @@ The steps are in the spec's order, because each one depends on the one before.
   An installable web app built with Serwist that works offline, with a Dexie store on the phone. With a signal, it saves the day's route, customers, items, balances and pins. It always shows the sync status, such as "3 not yet sent" or "All sent". It never logs out or clears data while events are unsent. Drivers see only their own route for the day. Large one-hand buttons, readable in sunlight, Filipino by default. (§8, §13)
 
 - [ ] **1.13 Driver sync** · `feature/driver-app`
-  `POST /api/driver/sync` takes a list of events, each with a `client_event_id` and the device time, and returns a result for each one. A repeated event returns its original result. Completing a stop is one transaction. A delivery that already happened is never rejected: if the order was cancelled while the driver was offline, the delivery is saved and flagged for the owner. Plan, then failing test, then code. (§8, CLAUDE.md rules 4 and 5)
+  `POST /api/driver/sync` takes a list of events, each with a `client_event_id` and the device time, and returns a result for each one. A repeated event returns its original result. One event can make several rows, so the unique `client_event_id` key goes on a table of received events, not on `container_movements`. Completing a stop is one transaction. A delivery that already happened is never rejected: if the order was cancelled while the driver was offline, the delivery is saved and flagged for the owner. Plan, then failing test, then code. (§8, CLAUDE.md rules 4 and 5)
   *Tests:* the same event sent three times has the effect of one; if saving the payment fails, the container movement is not saved either; a delivery synced for a cancelled order is saved and flagged.
 
 - [ ] **1.14 Driver stop flow** · `feature/driver-app`
-  Confirm the load list. For each stop: name, landmark, items, empties to collect and amount due including old balance. Buttons to open Google Maps or Waze and to call. Record filled containers given, empties received and payment: cash, or a transfer reference that stays `unverified` until the owner confirms it. A partial delivery charges for what was delivered. Failure reasons, and a failed stop is rescheduled as a new stop. (§5.3, §5.4, §11)
+  Confirm the load list. For each stop: name, landmark, items, empties to collect and amount due including old balance. Buttons to open Google Maps or Waze and to call. Record filled containers given, empties received and payment: cash, or a transfer reference that stays `unverified` until the owner confirms it. Account entries cannot be changed, so the confirmation is saved as its own record. A partial delivery charges for what was delivered. Failure reasons, and a failed stop is rescheduled as a new stop. (§5.3, §5.4, §11)
 
 - [ ] **1.15 LPG door checks** · `feature/driver-app`
   For each cylinder: seal, visible damage, tare, expected and actual gross weight, and leak test. A "Reject cylinder" button with a reason and an optional photo puts the cylinder on the do-not-sell list. Photos are compressed on the phone and uploaded after the text data. The stop cannot be completed until the checks are recorded, and no role can skip them. (§12, §12.1)
@@ -242,7 +242,7 @@ The steps are in the spec's order, because each one depends on the one before.
   `/{station-slug}`, usable inside Messenger's built-in browser. First-time customers enter name, mobile number, address, landmark and an optional pin. They choose products, quantity, order type and empties, plus the brand of an LPG empty, then a delivery day and payment method, and see the total. Privacy notice. Entering a phone number never reveals whether the customer exists. Submissions are limited by phone number and IP address. Submitting twice creates one order. The station gets its order link and a printable QR sticker. The page finds the station by its slug before any station is set, so it needs a narrow database function that returns only the station id for a slug. Station details are only known at request time, so they stream in inside `<Suspense>`, which needs JavaScript to appear. Messenger's browser runs JavaScript, but check the page there. (§5.1, §5.5, §13)
 
 - [ ] **1.19 Customer private link** · `feature/public-order-page`
-  A long random token, with only its hash stored. Staff can replace it. It shows the last order ready to repeat in three taps or fewer, and the customer's own container count and balance. No balance, address or history is ever shown from a phone number alone. (§5.1, §13)
+  A long random token, with only its hash stored. Staff can replace it. The link is opened before any station is set, so finding the customer from the token needs a narrow database function, like the slug lookup in 1.18. It shows the last order ready to repeat in three taps or fewer, and the customer's own container count and balance. No balance, address or history is ever shown from a phone number alone. (§5.1, §13)
 
 - [ ] **1.20 Gas leak report** · `feature/public-order-page`
   A "May amoy ng gas" button on the order page and the private link. It shows the safety message at once, from static content. It sends the owner a high-priority alert (in-app and web push) with the customer's name, number and address. No bot or AI is involved. (§12.2, CLAUDE.md "Water and LPG")

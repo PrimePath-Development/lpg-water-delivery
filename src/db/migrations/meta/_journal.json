@@ -22,6 +22,20 @@
       "when": 1798028979079,
       "tag": "0002_stations-and-zones",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798029727047,
+      "tag": "0003_core-schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798029757078,
+      "tag": "0004_force-rls-and-append-only",
+      "breakpoints": true
     }
   ]
 }
