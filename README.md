@@ -9,7 +9,7 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 ## Status
 
 - **Current phase:** Phase 0 (setup)
-- **Next feature:** 0.1 Project tooling
+- **Next feature:** 0.2 CI pipeline
 
 ## Getting started (Windows laptop)
 
@@ -71,7 +71,7 @@ Never edit a migration that has already been applied. Add a new one.
 
 **Done when:** `pnpm db:migrate` and `pnpm db:seed` work from a clean clone on Windows, CI passes, and the isolation test fails if a policy is removed. (§15)
 
-- [ ] **0.1 Project tooling** · `feature/project-tooling`
+- [x] **0.1 Project tooling** · `feature/project-tooling`
   Pin every dependency to an exact version, and make pnpm save new ones exactly. Add `pnpm check` (route types, typecheck, lint), `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright, one worker, with a smoke test). Strict TypeScript that also enforces the exact case of file names. A test that fails if a `package.json` script uses syntax that breaks on Windows or Linux.
   *Done when:* `pnpm check`, `pnpm test` and `pnpm test:e2e` pass on Windows.
 
