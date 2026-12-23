@@ -9,8 +9,8 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 ## Status
 
 - **Current phase:** Phase 0 (setup)
-- **Work branch:** `dev`
-- **Next feature:** 0.4 Database foundation, the first part of `feature/database-and-rls`
+- **Work branch:** `feature/database-and-rls` (0.4 to 0.6, merges back into `dev` when all three are done)
+- **Next feature:** 0.5 Tenant isolation, on `feature/database-and-rls`
 
 ## Getting started (Windows laptop)
 
@@ -24,8 +24,15 @@ No Docker or WSL is needed for development. Docker files are for the server and 
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:3000
+cp .env.example .env    # then fill in the passwords, see below
+pnpm db:setup           # once: creates the database roles and databases
+pnpm db:migrate
+pnpm dev                # http://localhost:3000
 ```
+
+In `.env`, choose a long random password for `delivery_app` and one for `delivery_owner`. Put your own `postgres` superuser password in `DATABASE_ADMIN_URL`. Only `pnpm db:setup` uses that login, to create the two roles and the `delivery` and `delivery_test` databases. The app logs in as `delivery_app`, which owns no tables and cannot create or change them. Migrations log in as `delivery_owner`.
+
+Database tests reset `delivery_test` on every run. They never touch `delivery`. To run only the tests that need no database, use `pnpm test --project unit`.
 
 ### Commands
 
@@ -35,8 +42,9 @@ Each command is created by the feature named next to it. Until that feature is o
 |---|---|---|
 | `pnpm dev` | Runs the web app | already there |
 | `pnpm check` | Typecheck and lint | 0.1 |
-| `pnpm test` | Unit and database tests (Vitest). Add a path to run one file. | 0.1 |
+| `pnpm test` | Unit and database tests (Vitest). Add a path to run one file, or `--project unit` to skip the database. | 0.1, 0.4 |
 | `pnpm test:e2e` | Main user flows (Playwright, one worker) | 0.1 |
+| `pnpm db:setup` | Once per machine: creates the database roles and databases | 0.4 |
 | `pnpm db:generate` | Creates a migration from schema changes | 0.4 |
 | `pnpm db:migrate` | Applies migrations | 0.4 |
 | `pnpm worker` | Runs background jobs (pg-boss) | 0.7 |
@@ -116,7 +124,7 @@ Everything not listed here is committed straight to `dev`.
   next-intl with English (`en`) and Filipino (`fil`) message files. Filipino is the default on driver screens. Replace the starter page with placeholder pages for the order page, owner dashboard and driver app routes. Pages live under a hidden `[locale]` folder, and `src/proxy.ts` serves each URL from the saved language, so URLs never show it. A test that both language files have the same keys. (CLAUDE.md "Interface")
   *Done when:* every visible string comes from the message files and the key test passes.
 
-- [ ] **0.4 Database foundation** · `feature/database-and-rls`
+- [x] **0.4 Database foundation** · `feature/database-and-rls`
   Drizzle config, `.env.example` with the variables from §17, and environment checks with zod. Two Postgres roles: an owner role for migrations and an app role that does not own the tables. `pnpm db:generate` and `pnpm db:migrate` as Node scripts. A one-time local setup script for the roles and a separate test database. A `withStation()` helper that runs queries in a transaction that sets `app.station_id`. (§6, §17)
   *Done when:* `pnpm db:migrate` runs on an empty local database, and the app role cannot create or change tables.
 
@@ -145,8 +153,8 @@ Everything not listed here is committed straight to `dev`.
   *Done when:* `pnpm db:migrate` then `pnpm db:seed` works on an empty database on Windows.
 
 - [ ] **0.11 Server Docker files** · on `dev`
-  Dockerfile for the web app and worker. Docker Compose for the server: web, worker, Postgres 18 and Caddy. CI builds the images and runs migrations and database tests against Postgres 18. Not run on the laptop. (§17)
-  *Done when:* CI builds the images and the database tests pass in CI.
+  Dockerfile for the web app and worker. Docker Compose for the server: web, worker, Postgres 18 and Caddy. CI builds the images. Not run on the laptop. CI already runs migrations and database tests against Postgres 18 since 0.4. (§17)
+  *Done when:* CI builds the images.
 
 **Phase 0 sign-off:** clone fresh on Windows, then install, migrate and seed. Check that CI is green. Drop one RLS policy and confirm the isolation test fails. Then set CLAUDE.md to Phase 1.
 

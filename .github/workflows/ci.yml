@@ -19,6 +19,26 @@ jobs:
     name: Check, test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Throwaway logins for the Postgres service above. It only lives for this job.
+    env:
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      DATABASE_URL: postgres://delivery_app:ci-app-password@localhost:5432/delivery
+      DATABASE_MIGRATION_URL: postgres://delivery_owner:ci-owner-password@localhost:5432/delivery
+
     steps:
       # Actions are pinned to commit hashes. The comment names the release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +58,13 @@ jobs:
       - name: Typecheck and lint
         run: pnpm check
 
-      - name: Unit tests
+      - name: Set up database roles
+        run: pnpm db:setup
+
+      - name: Apply migrations to an empty database
+        run: pnpm db:migrate
+
+      - name: Unit and database tests
         run: pnpm test
 
       - name: Build
