@@ -9,13 +9,13 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 ## Status
 
 - **Current phase:** Phase 0 (setup)
-- **Next feature:** 0.2 CI pipeline
+- **Next feature:** 0.2 CI pipeline. The workflow is written and passes locally, and is waiting for its first run on GitHub.
 
 ## Getting started (Windows laptop)
 
 You need:
 
-- Node.js 26 (LTS)
+- Node.js 26.15.1 (LTS), the version in `.node-version`
 - pnpm 12.30.1, the version in `package.json` under `packageManager`
 - PostgreSQL 18 running as a Windows service on `localhost:5432`, with a database named `delivery`
 
