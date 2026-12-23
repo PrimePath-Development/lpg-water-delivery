@@ -1,0 +1,34 @@
+{
+  "app": {
+    "name": "Water and LPG Delivery",
+    "description": "Orders, deliveries and containers for water refilling stations and LPG dealers."
+  },
+  "languages": {
+    "label": "Language",
+    "fil": "Filipino",
+    "en": "English"
+  },
+  "home": {
+    "title": "Water and LPG Delivery",
+    "body": "This app is still being built.",
+    "dashboardLink": "Owner dashboard",
+    "driverLink": "Driver app"
+  },
+  "order": {
+    "title": "Order",
+    "body": "Ordering from this station opens soon."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "body": "Today's orders, cash, debts and containers will show here."
+  },
+  "driver": {
+    "title": "Today's stops",
+    "body": "Your route for today will show here."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "Check the link and try again.",
+    "home": "Go to the home page"
+  }
+}

@@ -38,10 +38,13 @@ pnpm check          # typecheck and lint
 ## Layout
 
 ```
-src/app/(order)/[slug]/     public order page
-src/app/(owner)/dashboard/  owner and staff
-src/app/(driver)/driver/    driver PWA
-src/app/api/                webhooks and driver sync
+src/app/[locale]/                    root layout; the language never shows in URLs
+src/app/[locale]/(order)/[slug]/     public order page, served at /{slug}
+src/app/[locale]/(owner)/dashboard/  owner and staff, served at /dashboard
+src/app/[locale]/(driver)/driver/    driver PWA, served at /driver
+src/app/api/                webhooks and driver sync (no language)
+src/proxy.ts                serves each URL from the saved language (cookie, Filipino by default)
+src/i18n/                   locales, next-intl config, messages/fil.json and messages/en.json
 src/domain/                 orders, containers, accounts, routes (no framework imports)
 src/domain/lines/           water.ts, lpg.ts, one shared ProductLine interface
 src/jobs/                   pg-boss jobs

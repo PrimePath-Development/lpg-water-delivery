@@ -10,7 +10,7 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 
 - **Current phase:** Phase 0 (setup)
 - **Work branch:** `dev`
-- **Next feature:** 0.3 Translations and app shell
+- **Next feature:** 0.4 Database foundation, the first part of `feature/database-and-rls`
 
 ## Getting started (Windows laptop)
 
@@ -112,8 +112,8 @@ Everything not listed here is committed straight to `dev`.
   GitHub Actions on Ubuntu: install from the frozen lockfile, then `pnpm check`, `pnpm test` and `pnpm build`. Node version pinned in `.node-version`. A feature that adds a new kind of test (database, Docker) also adds it to CI.
   *Done when:* CI passes on a pushed branch.
 
-- [ ] **0.3 Translations and app shell** · on `dev`
-  next-intl with English (`en`) and Filipino (`fil`) message files. Filipino is the default on driver screens. Replace the starter page with placeholder pages for the order page, owner dashboard and driver app routes. A test that both language files have the same keys. (CLAUDE.md "Interface")
+- [x] **0.3 Translations and app shell** · on `dev`
+  next-intl with English (`en`) and Filipino (`fil`) message files. Filipino is the default on driver screens. Replace the starter page with placeholder pages for the order page, owner dashboard and driver app routes. Pages live under a hidden `[locale]` folder, and `src/proxy.ts` serves each URL from the saved language, so URLs never show it. A test that both language files have the same keys. (CLAUDE.md "Interface")
   *Done when:* every visible string comes from the message files and the key test passes.
 
 - [ ] **0.4 Database foundation** · `feature/database-and-rls`
@@ -177,7 +177,7 @@ The steps are in the spec's order, because each one depends on the one before.
 ### Step 2: Station, products, prices and customers
 
 - [ ] **1.5 Station setup** · on `dev`
-  Station profile and lines (water, LPG or both). Compliance documents with numbers and expiry dates: DOE license, sanitary permit, water test, scale calibration and driver training. Vehicles with `max_load_kg`. Drivers, with a warning when the training date is missing. LPG selling stays off until a DOE license is entered. (§5.5, §12)
+  Station profile and lines (water, LPG or both). Compliance documents with numbers and expiry dates: DOE license, sanitary permit, water test, scale calibration and driver training. Vehicles with `max_load_kg`. Drivers, with a warning when the training date is missing. LPG selling stays off until a DOE license is entered. Station slugs use lowercase letters, numbers and hyphens only, and cannot be `api`, `dashboard`, `driver`, `fil` or `en`, because those paths are taken. (§5.5, §12)
 
 - [ ] **1.6 Products and prices** · on `dev`
   Container types, products and a price for each order type. Future prices can be scheduled with `effective_from`. Every price change is written to the audit log. (§6)
@@ -229,7 +229,7 @@ The steps are in the spec's order, because each one depends on the one before.
 ### Step 7: Public order page and private link
 
 - [ ] **1.18 Public order page** · `feature/public-order-page`
-  `/{station-slug}`, usable inside Messenger's built-in browser. First-time customers enter name, mobile number, address, landmark and an optional pin. They choose products, quantity, order type and empties, plus the brand of an LPG empty, then a delivery day and payment method, and see the total. Privacy notice. Entering a phone number never reveals whether the customer exists. Submissions are limited by phone number and IP address. Submitting twice creates one order. The station gets its order link and a printable QR sticker. (§5.1, §5.5, §13)
+  `/{station-slug}`, usable inside Messenger's built-in browser. First-time customers enter name, mobile number, address, landmark and an optional pin. They choose products, quantity, order type and empties, plus the brand of an LPG empty, then a delivery day and payment method, and see the total. Privacy notice. Entering a phone number never reveals whether the customer exists. Submissions are limited by phone number and IP address. Submitting twice creates one order. The station gets its order link and a printable QR sticker. Station details are only known at request time, so they stream in inside `<Suspense>`, which needs JavaScript to appear. Messenger's browser runs JavaScript, but check the page there. (§5.1, §5.5, §13)
 
 - [ ] **1.19 Customer private link** · `feature/public-order-page`
   A long random token, with only its hash stored. Staff can replace it. It shows the last order ready to repeat in three taps or fewer, and the customer's own container count and balance. No balance, address or history is ever shown from a phone number alone. (§5.1, §13)

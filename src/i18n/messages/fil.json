@@ -1,0 +1,34 @@
+{
+  "app": {
+    "name": "Delivery ng Tubig at LPG",
+    "description": "Order, delivery at lalagyan para sa mga water refilling station at LPG dealer."
+  },
+  "languages": {
+    "label": "Wika",
+    "fil": "Filipino",
+    "en": "English"
+  },
+  "home": {
+    "title": "Delivery ng Tubig at LPG",
+    "body": "Ginagawa pa ang app na ito.",
+    "dashboardLink": "Dashboard ng may-ari",
+    "driverLink": "App ng driver"
+  },
+  "order": {
+    "title": "Mag-order",
+    "body": "Malapit nang magbukas ang pag-order sa station na ito."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "body": "Dito makikita ang mga order, cash, utang at lalagyan ngayong araw."
+  },
+  "driver": {
+    "title": "Mga hinto ngayong araw",
+    "body": "Dito lalabas ang ruta mo ngayong araw."
+  },
+  "notFound": {
+    "title": "Hindi nahanap ang page",
+    "body": "Tingnan ang link at subukan ulit.",
+    "home": "Bumalik sa home page"
+  }
+}
