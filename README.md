@@ -10,7 +10,7 @@ Working title. Order, delivery and container-tracking software for Philippine wa
 
 - **Current phase:** Phase 0 (setup)
 - **Work branch:** `dev`
-- **Next feature:** 0.2 CI pipeline. The workflow is written and passes locally, and is waiting for its first run on GitHub.
+- **Next feature:** 0.3 Translations and app shell
 
 ## Getting started (Windows laptop)
 
@@ -108,9 +108,9 @@ Everything not listed here is committed straight to `dev`.
   Pin every dependency to an exact version, and make pnpm save new ones exactly. Add `pnpm check` (route types, typecheck, lint), `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright, one worker, with a smoke test). Strict TypeScript that also enforces the exact case of file names. A test that fails if a `package.json` script uses syntax that breaks on Windows or Linux.
   *Done when:* `pnpm check`, `pnpm test` and `pnpm test:e2e` pass on Windows.
 
-- [ ] **0.2 CI pipeline** · on `dev`
+- [x] **0.2 CI pipeline** · on `dev`
   GitHub Actions on Ubuntu: install from the frozen lockfile, then `pnpm check`, `pnpm test` and `pnpm build`. Node version pinned in `.node-version`. A feature that adds a new kind of test (database, Docker) also adds it to CI.
-  *Done when:* CI passes on a pushed branch. Needs a private GitHub repo first.
+  *Done when:* CI passes on a pushed branch.
 
 - [ ] **0.3 Translations and app shell** · on `dev`
   next-intl with English (`en`) and Filipino (`fil`) message files. Filipino is the default on driver screens. Replace the starter page with placeholder pages for the order page, owner dashboard and driver app routes. A test that both language files have the same keys. (CLAUDE.md "Interface")
@@ -349,7 +349,7 @@ These are not branches, but phases depend on them. (§10.1, §9.2, §12, §17, �
 
 | When | Task |
 |---|---|
-| Phase 0 | Create a private GitHub repo so CI can run |
+| Phase 0 | Decide whether the GitHub repo stays public. §19 suggests keeping it private during the pilot. |
 | Before Phase 1 | Visit three water stations and two LPG dealers, and photograph notebook pages with permission and names covered |
 | During Phase 1 | Start Meta business verification and App Review, because Phase 3 depends on them |
 | Before the first LPG station | Have the DOE or a lawyer review §12, and the Bureau of Fire Protection or the LPG supplier review the gas leak wording |
